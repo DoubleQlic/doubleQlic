@@ -1,0 +1,237 @@
+---
+import { nav, navCta, site } from '../data/site';
+import Arrow from './Arrow.astro';
+import Logo from './Logo.astro';
+---
+
+<header class="site-header">
+	<div class="shell site-header__inner">
+		<a class="brand" href="/#haut" aria-label={`${site.name}, retour en haut`}>
+			<Logo />
+			<span class="brand__name">{site.name}</span>
+		</a>
+
+		<nav class="nav" aria-label="Navigation principale">
+			<ul class="nav__list">
+				{nav.map((item) => (
+					<li><a href={`/${item.href}`}>{item.label}</a></li>
+				))}
+			</ul>
+		</nav>
+
+		<a class="btn btn--small header-cta" href="/#contact">
+			{navCta}
+			<Arrow class="btn__arrow" />
+		</a>
+
+		<details class="menu">
+			<summary class="menu__toggle">
+				<span>Menu</span>
+				<span class="menu__icon" aria-hidden="true"></span>
+			</summary>
+			<nav class="menu__panel" aria-label="Navigation mobile">
+				<ul class="menu__list">
+					{nav.map((item) => (
+						<li><a href={`/${item.href}`}>{item.label}</a></li>
+					))}
+				</ul>
+				<a class="btn menu__cta" href="/#contact">
+					{navCta}
+					<Arrow class="btn__arrow" />
+				</a>
+			</nav>
+		</details>
+	</div>
+</header>
+
+<script>
+	const menu = document.querySelector<HTMLDetailsElement>('.menu');
+
+	if (menu) {
+		const close = () => menu.removeAttribute('open');
+
+		menu.addEventListener('click', (event) => {
+			const target = event.target;
+			if (target instanceof Element && target.closest('a')) close();
+		});
+
+		document.addEventListener('click', (event) => {
+			const target = event.target;
+			const outside = target instanceof Element ? !menu.contains(target) : true;
+			if (outside && menu.open) close();
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && menu.open) {
+				close();
+				menu.querySelector('summary')?.focus();
+			}
+		});
+	}
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		padding-top: 0.75rem;
+		background-color: var(--paper);
+		background-image: radial-gradient(circle, var(--dots) 1px, transparent 1.1px);
+		background-size: 18px 18px;
+		background-position: center;
+		background-attachment: fixed;
+	}
+
+	.site-header__inner {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+		align-items: center;
+		gap: clamp(1rem, 3vw, 2.5rem);
+		min-height: 4rem;
+		padding: 0.4rem 1rem;
+		background: var(--paper-2);
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		box-shadow: 0 8px 24px -20px rgb(var(--shadow-rgb) / 0.35);
+	}
+
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		justify-self: start;
+		font-family: var(--f-display);
+		font-size: 1.05rem;
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		text-decoration: none;
+	}
+
+
+	.nav {
+		justify-self: center;
+	}
+
+	.nav__list {
+		display: flex;
+		gap: clamp(1.25rem, 2.5vw, 2.25rem);
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav__list a {
+		font-family: var(--f-sans);
+		font-size: 0.92rem;
+		color: var(--ink-soft);
+		text-decoration: none;
+		text-underline-offset: 0.25em;
+		transition: color var(--dur) var(--ease);
+	}
+
+	.nav__list a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+
+	.header-cta {
+		flex: none;
+		justify-self: end;
+	}
+
+	.menu {
+		display: none;
+		position: relative;
+		justify-self: end;
+	}
+
+	.menu__toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding: 0.5rem 0;
+		font-family: var(--f-display);
+		font-size: 0.9rem;
+		font-weight: 500;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.menu__toggle::-webkit-details-marker {
+		display: none;
+	}
+
+	.menu__icon {
+		position: relative;
+		width: 0.85rem;
+		height: 0.85rem;
+	}
+
+	.menu__icon::before,
+	.menu__icon::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: 100%;
+		height: 1px;
+		background: currentColor;
+		transition: transform var(--dur) var(--ease);
+	}
+
+	.menu__icon::after {
+		transform: rotate(90deg);
+	}
+
+	.menu[open] .menu__icon::after {
+		transform: rotate(0deg);
+	}
+
+	.menu__panel {
+		position: absolute;
+		top: calc(100% + 0.75rem);
+		inset-inline-end: 0;
+		width: min(19rem, calc(100vw - 2 * var(--gutter)));
+		padding: 1.25rem;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 1.25rem;
+		box-shadow: 0 24px 48px -32px rgb(var(--shadow-rgb) / 0.28);
+	}
+
+	.menu__list {
+		display: grid;
+		gap: 0.25rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.menu__list a {
+		display: block;
+		padding: 0.5rem 0;
+		font-family: var(--f-display);
+		font-size: 1.05rem;
+		text-decoration: none;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.menu__cta {
+		width: 100%;
+		margin-top: 1.25rem;
+	}
+
+	@media (max-width: 860px) {
+		.site-header__inner {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.nav,
+		.header-cta {
+			display: none;
+		}
+
+		.menu {
+			display: block;
+		}
+	}
+</style>

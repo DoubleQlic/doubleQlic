@@ -1,0 +1,344 @@
+---
+import { closing, contactForm, projectMailto, site } from '../data/site';
+import Arrow from './Arrow.astro';
+---
+
+<section class="closing" id="contact" aria-labelledby="contact-title">
+	<div class="shell closing__grid">
+		<div class="closing__lead">
+			<p class="kicker">{closing.label}</p>
+			<h2 class="closing__title" id="contact-title">{closing.title}</h2>
+		</div>
+
+		<div class="closing__side">
+			<p class="closing__sub">{closing.sub}</p>
+
+			<div class="closing__formwrap">
+				<form
+					class="contact"
+					name="contact"
+					method="POST"
+					action="/merci/"
+					data-netlify="true"
+					netlify-honeypot="bot-field"
+					tabindex="-1"
+				>
+					<input type="hidden" name="form-name" value="contact" />
+					<p class="visually-hidden" aria-hidden="true">
+						<label>Ne pas remplir <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+					</p>
+
+					<div class="contact__head">
+						<p class="mono">{contactForm.label}</p>
+						<p class="contact__hint">{contactForm.hint}</p>
+					</div>
+
+					<div class="contact__grid">
+						<label class="field">
+							<span class="field__label mono">{contactForm.fields.name}</span>
+							<input
+								class="field__input"
+								type="text"
+								name="nom"
+								autocomplete="name"
+								placeholder={contactForm.placeholders.name}
+								required
+							/>
+						</label>
+
+						<label class="field">
+							<span class="field__label mono">{contactForm.fields.email}</span>
+							<input
+								class="field__input"
+								type="email"
+								name="email"
+								autocomplete="email"
+								placeholder={contactForm.placeholders.email}
+								required
+							/>
+						</label>
+
+						<label class="field field--wide">
+							<span class="field__label mono">{contactForm.fields.type}</span>
+							<span class="field__select">
+								<select class="field__input" name="projet" required>
+									{contactForm.types.map((option) => (
+										<option value={option.value} disabled={option.value === ''} selected={option.value === ''}>
+											{option.label}
+										</option>
+									))}
+								</select>
+								<svg viewBox="0 0 12 12" aria-hidden="true">
+									<path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+								</svg>
+							</span>
+						</label>
+
+						<label class="field field--wide">
+							<span class="field__label mono">{contactForm.fields.message}</span>
+							<textarea
+								class="field__input field__input--area"
+								name="message"
+								rows="5"
+								placeholder={contactForm.placeholders.message}
+								required
+							></textarea>
+						</label>
+					</div>
+
+					<label class="contact__consent">
+						<input type="checkbox" name="consentement" required />
+						<span>{contactForm.consent}</span>
+					</label>
+
+					<button class="btn btn--accent contact__submit" type="submit">
+						{contactForm.sendLabel}
+						<Arrow class="btn__arrow" />
+					</button>
+
+					<p class="contact__note mono">{contactForm.note}</p>
+				</form>
+
+				<p class="closing__fallback">
+					{contactForm.fallback}
+					<a href={projectMailto}>{site.email}</a>
+				</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.closing {
+		padding-block: var(--section);
+		border-top: 1px solid var(--line);
+	}
+
+	.closing__grid {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: clamp(1.5rem, 3vw, 2.5rem);
+		text-align: center;
+	}
+
+	.closing__lead {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.closing__title {
+		max-width: 16ch;
+		margin: 1.5rem auto 0;
+		font-size: clamp(2.5rem, 5.4vw, 4.8rem);
+		line-height: 0.95;
+	}
+
+	.closing__side {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.closing__sub {
+		max-width: 40ch;
+		margin-inline: auto;
+		color: var(--ink-soft);
+		font-size: clamp(1.05rem, 1.4vw, 1.15rem);
+		line-height: 1.55;
+	}
+
+	.closing__formwrap {
+		width: min(42rem, 100%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.15rem;
+		margin-top: 2rem;
+	}
+
+	/* --------------------------------------------------------- formulaire -- */
+
+	.contact {
+		width: 100%;
+		padding: 0.6rem;
+		background: var(--paper-2);
+		border: 1px solid var(--line);
+		border-radius: 1.5rem;
+		box-shadow: 0 20px 44px -34px rgb(var(--shadow-rgb) / 0.35);
+		text-align: left;
+	}
+
+	.contact__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.35rem 1rem;
+		padding: 0.65rem 0.75rem 0.9rem;
+	}
+
+	.contact__hint {
+		font-family: var(--f-mono);
+		font-size: 0.58rem;
+		line-height: 1.4;
+		letter-spacing: 0.02em;
+		color: var(--ink-faint);
+	}
+
+	.contact__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0.85rem;
+		padding: 0.9rem 0.75rem 0;
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		min-width: 0;
+	}
+
+	.field--wide {
+		grid-column: 1 / -1;
+	}
+
+	.field__label {
+		color: var(--ink-soft);
+	}
+
+	.field__input {
+		width: 100%;
+		min-height: 2.9rem;
+		padding: 0.65rem 0.85rem;
+		background: var(--surface);
+		border: 1px solid var(--line-strong);
+		border-radius: 0.7rem;
+		color: var(--ink);
+		font-family: var(--f-sans);
+		font-size: 0.95rem;
+		line-height: 1.45;
+		transition:
+			border-color var(--dur) var(--ease),
+			background-color var(--dur) var(--ease);
+	}
+
+	.field__input::placeholder {
+		color: var(--ink-faint);
+		opacity: 0.85;
+	}
+
+	.field__input:hover {
+		border-color: var(--ink-faint);
+	}
+
+	.field__input:focus-visible {
+		outline: 2px solid var(--forest);
+		outline-offset: 2px;
+		border-color: var(--forest);
+		background: var(--surface);
+	}
+
+	.field__input--area {
+		min-height: 7.5rem;
+		resize: vertical;
+	}
+
+	.field__select {
+		position: relative;
+		display: block;
+	}
+
+	.field__select .field__input {
+		padding-right: 2.4rem;
+		appearance: none;
+		cursor: pointer;
+	}
+
+	.field__select svg {
+		position: absolute;
+		top: 50%;
+		right: 0.9rem;
+		width: 0.7rem;
+		height: 0.7rem;
+		transform: translateY(-50%);
+		color: var(--ink-soft);
+		pointer-events: none;
+	}
+
+	.contact__consent {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.55rem;
+		padding: 1rem 0.75rem 0;
+		color: var(--ink-soft);
+		font-size: 0.82rem;
+		line-height: 1.45;
+		cursor: pointer;
+	}
+
+	.contact__consent input {
+		width: 1rem;
+		height: 1rem;
+		flex: none;
+		margin-top: 0.15rem;
+		accent-color: var(--brand);
+	}
+
+	.contact__submit {
+		width: calc(100% - 1.5rem);
+		margin: 1rem 0.75rem 0;
+	}
+
+	.contact__note {
+		padding: 0.85rem 0.75rem 0.55rem;
+		text-align: center;
+		font-size: 0.68rem;
+		line-height: 1.5;
+		letter-spacing: 0.06em;
+		text-transform: none;
+	}
+
+	.closing__fallback {
+		font-family: var(--f-mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.04em;
+		color: var(--ink-faint);
+	}
+
+	.closing__fallback a {
+		color: var(--ink-soft);
+		text-underline-offset: 0.22em;
+		transition: color var(--dur) var(--ease);
+	}
+
+	.closing__fallback a:hover {
+		color: var(--ink);
+	}
+
+	@media (max-width: 860px) {
+		.closing__grid {
+			gap: 1.5rem;
+		}
+
+		.closing__title {
+			max-width: 15ch;
+		}
+	}
+
+	@media (max-width: 620px) {
+		.contact__grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.contact__head {
+			padding: 0.5rem 0.65rem 0.75rem;
+		}
+
+		.field__input {
+			font-size: 1rem;
+		}
+	}
+</style>

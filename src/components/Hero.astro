@@ -1,0 +1,746 @@
+---
+import { hero, prompt } from '../data/site';
+import Arrow from './Arrow.astro';
+
+const titleSr = `${hero.titleItems.join(', ')}.`;
+---
+
+<section class="hero" id="haut" aria-labelledby="hero-title">
+	<div class="hero__stage">
+		<div class="hero__inner shell">
+			<div class="hero__top">
+				<p class="kicker hero__kicker">{hero.kicker}</p>
+
+				<h1
+					class="hero__title"
+					id="hero-title"
+					data-hero-title
+					data-hero-words={JSON.stringify(hero.titleItems)}
+				>
+					<span class="hero__title-line">{hero.title}</span>
+					<span class="hero__title-word" data-hero-word aria-hidden="true"
+						>{hero.titleItems[0]}</span
+					>
+					<span class="visually-hidden">{titleSr}</span>
+				</h1>
+			</div>
+
+			<span class="hero__rule" aria-hidden="true"></span>
+
+			<div class="hero__project">
+				<div
+					class="prompt"
+					id="projet"
+					data-prompt
+					data-prompt-samples={JSON.stringify(prompt.samples)}
+				>
+				<div class="prompt__head">
+					<label class="prompt__label" for="brief">{prompt.label}</label>
+					<p class="prompt__hint" id="brief-hint">{prompt.hint}</p>
+				</div>
+
+				<div class="prompt__field">
+					<textarea
+						id="brief"
+						name="brief"
+						rows="2"
+						placeholder={prompt.placeholder}
+						aria-describedby="brief-hint brief-error"
+						data-prompt-field></textarea>
+					<span class="prompt__sample is-hidden" data-prompt-sample aria-hidden="true"></span>
+					<a
+						class="prompt__send"
+						href="#contact"
+						data-prompt-send
+						aria-label={prompt.sendLabel}
+						title={prompt.sendLabel}
+					>
+						<Arrow />
+					</a>
+				</div>
+
+				<p class="prompt__error" id="brief-error" data-prompt-error role="alert" hidden>
+					{prompt.sendError}
+				</p>
+
+				<div class="prompt__chips" role="group" aria-label="Suggestions">
+					{prompt.suggestions.map((suggestion) => (
+						<button type="button" data-prompt-fill={suggestion.value}>
+							{suggestion.label}
+						</button>
+					))}
+				</div>
+
+				<p class="prompt__note">{prompt.note}</p>
+				</div>
+
+				<p class="hero__sub">{hero.sub}</p>
+			</div>
+
+			<div class="hero__bottom">
+				<p class="hero__note">{hero.note}</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { projectTypeHints } from '../data/site';
+
+	const heroRoot = document.querySelector<HTMLElement>('[data-hero-title]');
+	const heroWord = heroRoot?.querySelector<HTMLElement>('[data-hero-word]');
+
+	if (heroRoot && heroWord) {
+		const words: string[] = JSON.parse(heroRoot.dataset.heroWords || '[]');
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		if (words.length > 1 && !reduce) {
+			let wordIndex = 0;
+			let charIndex = (words[0] ?? '').length;
+			let deleting = true;
+
+			const current = () => words[wordIndex] ?? '';
+
+			const tick = () => {
+				const text = current();
+
+				if (!deleting && charIndex < text.length) {
+					charIndex++;
+					heroWord.textContent = text.slice(0, charIndex);
+					window.setTimeout(tick, 60);
+					return;
+				}
+
+				if (!deleting) {
+					deleting = true;
+					window.setTimeout(tick, 1900);
+					return;
+				}
+
+				if (charIndex > 0) {
+					charIndex--;
+					heroWord.textContent = text.slice(0, charIndex);
+					window.setTimeout(tick, 22);
+					return;
+				}
+
+				deleting = false;
+				wordIndex = (wordIndex + 1) % words.length;
+				charIndex = 0;
+				window.setTimeout(tick, 300);
+			};
+
+			window.setTimeout(tick, 1900);
+		}
+	}
+
+	const promptRoot = document.querySelector<HTMLElement>('[data-prompt]');
+
+	if (promptRoot) {
+		const field = promptRoot.querySelector<HTMLTextAreaElement>('[data-prompt-field]');
+		const sample = promptRoot.querySelector<HTMLElement>('[data-prompt-sample]');
+		const send = promptRoot.querySelector<HTMLAnchorElement>('[data-prompt-send]');
+		const error = promptRoot.querySelector<HTMLElement>('[data-prompt-error]');
+		const fieldBox = promptRoot.querySelector<HTMLElement>('.prompt__field');
+		const chips = Array.from(
+			promptRoot.querySelectorAll<HTMLButtonElement>('[data-prompt-fill]'),
+		);
+		const samples: string[] = JSON.parse(promptRoot.dataset.promptSamples || '[]');
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const clearError = () => {
+			if (error) error.hidden = true;
+			fieldBox?.classList.remove('is-invalid');
+			field?.removeAttribute('aria-invalid');
+		};
+
+		const showError = () => {
+			if (error) error.hidden = false;
+			fieldBox?.classList.add('is-invalid');
+			field?.setAttribute('aria-invalid', 'true');
+			field?.focus();
+		};
+
+		const copyBrief = (brief: string) => {
+			const message = document.querySelector<HTMLTextAreaElement>(
+				'form.contact textarea[name="message"]',
+			);
+			if (!message) return;
+
+			const current = message.value.trim();
+			const last = message.dataset.prefill || '';
+
+			if (!current) {
+				message.value = brief;
+			} else if (last && current.includes(last)) {
+				message.value = current.replace(last, brief);
+			} else if (!current.includes(brief)) {
+				message.value = `${current}\n\n${brief}`;
+			}
+
+			message.dataset.prefill = brief;
+			message.dispatchEvent(new Event('input', { bubbles: true }));
+		};
+
+		const normalize = (value: string) =>
+			value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+		const typeForBrief = (brief: string) => {
+			const text = normalize(brief);
+
+			for (const hint of projectTypeHints) {
+				const matched = hint.keywords.some((keyword) =>
+					keyword.length <= 3
+						? new RegExp(`(^|[^a-z0-9])${keyword}([^a-z0-9]|$)`).test(text)
+						: text.includes(keyword),
+				);
+
+				if (matched) return hint.value;
+			}
+
+			return null;
+		};
+
+		const selectProjectType = (brief: string) => {
+			const type = typeForBrief(brief);
+			if (!type) return;
+
+			const select = document.querySelector<HTMLSelectElement>(
+				'form.contact select[name="projet"]',
+			);
+			if (!select || !Array.from(select.options).some((option) => option.value === type)) return;
+
+			select.value = type;
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+		};
+
+		const scrollToContact = () => {
+			const form = document.querySelector<HTMLFormElement>('form.contact');
+			const target = form ?? document.querySelector<HTMLElement>('#contact');
+			if (!target) return;
+
+			target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+			form?.focus({ preventScroll: true });
+		};
+
+		if (field && sample && send) {
+			let sampleIndex = 0;
+			let charIndex = 0;
+			let deleting = false;
+			let timer = 0;
+			let typing = false;
+
+			const hideSample = () => {
+				typing = false;
+				window.clearTimeout(timer);
+				sample.classList.add('is-hidden');
+			};
+
+			const step = () => {
+				if (!typing) return;
+				const text = samples[sampleIndex] || '';
+
+				if (!deleting && charIndex < text.length) {
+					charIndex++;
+					sample.textContent = text.slice(0, charIndex);
+					timer = window.setTimeout(step, 36);
+				} else if (!deleting) {
+					deleting = true;
+					timer = window.setTimeout(step, 1900);
+				} else if (charIndex > 0) {
+					charIndex--;
+					sample.textContent = text.slice(0, charIndex);
+					timer = window.setTimeout(step, 16);
+				} else {
+					deleting = false;
+					sampleIndex = (sampleIndex + 1) % Math.max(samples.length, 1);
+					timer = window.setTimeout(step, 320);
+				}
+			};
+
+			const showSample = () => {
+				if (
+					field.value.trim() ||
+					fieldBox?.classList.contains('is-invalid') ||
+					document.activeElement === field
+				)
+					return;
+
+				sample.classList.remove('is-hidden');
+
+				if (reduce) {
+					sample.textContent = samples[0] || '';
+					typing = false;
+					return;
+				}
+
+				typing = true;
+				charIndex = 0;
+				deleting = false;
+				step();
+			};
+
+			field.placeholder = '';
+
+			if (reduce) {
+				sample.textContent = samples[0] || '';
+				sample.classList.remove('is-hidden');
+			} else {
+				// Le titre du hero tape d'abord : la carte démarre une fois le premier mot posé.
+				window.setTimeout(showSample, 2500);
+			}
+
+			field.addEventListener('focus', hideSample);
+
+			field.addEventListener('input', () => {
+				hideSample();
+				clearError();
+			});
+
+			field.addEventListener('blur', () => {
+				if (!field.value.trim()) showSample();
+			});
+
+			for (const chip of chips) {
+				chip.addEventListener('click', () => {
+					field.value = chip.dataset.promptFill || '';
+					hideSample();
+					clearError();
+					selectProjectType(field.value);
+					field.focus();
+				});
+			}
+
+			send.addEventListener('click', (event) => {
+				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+				event.preventDefault();
+
+				const brief = field.value.trim();
+
+				if (!brief) {
+					showError();
+					return;
+				}
+
+				clearError();
+				copyBrief(brief);
+				selectProjectType(brief);
+				scrollToContact();
+			});
+		}
+	}
+</script>
+
+<style>
+	.hero__stage {
+		position: relative;
+		min-height: calc(100svh - var(--nav-h));
+		overflow: clip;
+	}
+
+
+	.hero__inner {
+		position: relative;
+		z-index: 2;
+		min-height: calc(100svh - var(--nav-h));
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: clamp(1.5rem, 4vh, 3rem);
+		padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem);
+	}
+
+	.hero__top {
+		text-align: center;
+	}
+
+	.hero__kicker {
+		margin-bottom: 1.5rem;
+	}
+
+	.hero__title {
+		font-size: clamp(3.2rem, 8vw, 6.4rem);
+		font-weight: 500;
+		line-height: 0.9;
+		letter-spacing: -0.055em;
+		text-align: center;
+	}
+
+	.hero__title-line,
+	.hero__title-word {
+		display: block;
+	}
+
+	.hero__title-word {
+		/* Une seule ligne réservée : le hero ne bouge pas pendant la frappe. */
+		min-height: 0.9em;
+		min-height: 1lh;
+		/* 8.9em = largeur du plus long item (« une automatisation ») + marge.
+		   Si la liste change, revérifier cette constante. */
+		font-size: min(1em, calc((100vw - 2 * var(--gutter)) / 8.9));
+		color: var(--ink-faint);
+		white-space: nowrap;
+	}
+
+	/* Curseur de frappe : réservé au JS (sans JS, le mot reste statique). */
+	:global(html.js) .hero__title-word::after {
+		content: '';
+		display: inline-block;
+		width: max(2px, 0.03em);
+		height: 0.74em;
+		margin-left: 0.06em;
+		background: var(--accent);
+		vertical-align: -0.04em;
+		animation: prompt-caret 1s steps(2, jump-none) infinite;
+	}
+
+	.hero__project {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: clamp(1.75rem, 3.4vh, 2.5rem);
+	}
+
+	.hero__rule {
+		display: block;
+		flex: none;
+		width: min(30rem, 76%);
+		height: 1px;
+		margin-inline: auto;
+		background: var(--line-strong);
+	}
+
+	.hero__sub {
+		max-width: 52ch;
+		margin: 0 auto;
+		color: var(--ink-soft);
+		font-size: clamp(1rem, 1.35vw, 1.12rem);
+		line-height: 1.55;
+		text-align: center;
+		text-wrap: balance;
+	}
+
+	/* ---------------------------------------------------------- prompt -- */
+
+	.prompt {
+		width: min(37rem, 100%);
+		margin-inline: auto;
+		padding: 0.6rem;
+		background: var(--paper-2);
+		border: 1px solid var(--line);
+		border-radius: 1.5rem;
+		box-shadow: 0 20px 44px -34px rgb(var(--shadow-rgb) / 0.35);
+	}
+
+	.prompt__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.35rem 1rem;
+		padding: 0.25rem 0.35rem 0.6rem;
+	}
+
+	.prompt__label {
+		font-family: var(--f-display);
+		font-size: 1.1rem;
+		font-weight: 500;
+		letter-spacing: -0.025em;
+	}
+
+	.prompt__hint {
+		font-family: var(--f-mono);
+		font-size: 0.58rem;
+		line-height: 1.4;
+		letter-spacing: 0.02em;
+		color: var(--ink-faint);
+	}
+
+	.prompt__field {
+		position: relative;
+		min-height: 5.4rem;
+		padding: 0.8rem 3.3rem 0.8rem 0.9rem;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 1rem;
+		transition:
+			border-color var(--dur) var(--ease),
+			box-shadow var(--dur) var(--ease);
+	}
+
+	.prompt__field:focus-within {
+		border-color: var(--accent);
+		box-shadow: 0 0 0 1px var(--accent);
+	}
+
+	.prompt__field.is-invalid,
+	.prompt__field.is-invalid:focus-within {
+		border-color: var(--danger);
+		box-shadow: 0 0 0 1px var(--danger);
+	}
+
+	.prompt__error {
+		margin-top: 0.55rem;
+		padding-inline: 0.35rem;
+		color: var(--danger);
+		font-size: 0.82rem;
+		line-height: 1.4;
+	}
+
+	.prompt__error[hidden] {
+		display: none;
+	}
+
+	#brief {
+		display: block;
+		width: 100%;
+		min-height: 3.6rem;
+		padding: 0.15rem 0 0.15rem 0;
+		border: 0;
+		background: transparent;
+		color: var(--ink);
+		font-family: var(--f-sans);
+		font-size: 1rem;
+		line-height: 1.5;
+		resize: none;
+		outline: none;
+	}
+
+	#brief::placeholder {
+		color: var(--ink-faint);
+		opacity: 1;
+	}
+
+	.prompt__sample {
+		position: absolute;
+		top: 0.8rem;
+		right: 3.3rem;
+		bottom: 0.8rem;
+		left: 0.9rem;
+		padding: 0.15rem 0;
+		overflow: hidden;
+		color: var(--ink-faint);
+		font-family: var(--f-sans);
+		font-size: 1rem;
+		line-height: 1.5;
+		pointer-events: none;
+		white-space: pre-wrap;
+	}
+
+	.prompt__sample::after {
+		content: '';
+		display: inline-block;
+		width: 1px;
+		height: 1.05em;
+		margin-left: 2px;
+		background: var(--accent);
+		vertical-align: -0.12em;
+		animation: prompt-caret 1s steps(2, jump-none) infinite;
+	}
+
+	.prompt__sample.is-hidden {
+		display: none;
+	}
+
+	@keyframes prompt-caret {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.prompt__send {
+		position: absolute;
+		right: 0.55rem;
+		bottom: 0.55rem;
+		display: grid;
+		place-items: center;
+		width: 2.35rem;
+		height: 2.35rem;
+		background: var(--brand);
+		color: var(--brand-ink);
+		border-radius: 0.8rem;
+		text-decoration: none;
+		transition:
+			background-color var(--dur) var(--ease),
+			transform var(--dur) var(--ease);
+	}
+
+	.prompt__send:hover {
+		background: var(--accent-deep);
+		transform: translateY(-1px);
+	}
+
+	.prompt__send:active {
+		transform: none;
+	}
+
+	.prompt__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.65rem;
+	}
+
+	.prompt__chips button {
+		padding: 0.35rem 0.7rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--surface);
+		background: transparent;
+		color: var(--ink-soft);
+		font-family: var(--f-mono);
+		font-size: 0.6rem;
+		letter-spacing: 0.01em;
+		cursor: pointer;
+		transition:
+			border-color var(--dur) var(--ease),
+			color var(--dur) var(--ease);
+	}
+
+	.prompt__chips button:hover {
+		border-color: var(--ink);
+		color: var(--ink);
+	}
+
+	.prompt__note {
+		margin-top: 0.65rem;
+		font-family: var(--f-mono);
+		font-size: 0.56rem;
+		line-height: 1.5;
+		letter-spacing: 0.02em;
+		color: var(--ink-faint);
+	}
+
+	/* ---------------------------------------------------------- bottom -- */
+
+	.hero__bottom {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem 2rem;
+		text-align: center;
+	}
+
+	.hero__note {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-family: var(--f-mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.04em;
+		color: var(--ink-faint);
+	}
+
+	.hero__note::before {
+		content: '';
+		width: 1.25rem;
+		height: 1px;
+		flex: none;
+		background: var(--brand);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.hero__kicker,
+		.hero__rule,
+		.hero__sub,
+		.prompt,
+		.hero__bottom {
+			animation: hero-fade 600ms var(--ease) both;
+		}
+
+		.hero__kicker {
+			animation-delay: 40ms;
+		}
+
+		.hero__rule {
+			animation-delay: 140ms;
+		}
+
+		.hero__sub {
+			animation-delay: 360ms;
+		}
+
+		.prompt {
+			animation-delay: 280ms;
+		}
+
+		.hero__bottom {
+			animation-delay: 380ms;
+		}
+
+		.hero__title-line,
+		.hero__title-word {
+			animation: hero-line 680ms var(--ease) both;
+		}
+
+		.hero__title-word {
+			animation-delay: 80ms;
+		}
+	}
+
+	@keyframes hero-line {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 0.3em, 0);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes hero-fade {
+		from {
+			opacity: 0;
+			transform: translate3d(0, 10px, 0);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.prompt__sample::after {
+			animation: none;
+		}
+
+		:global(html.js) .hero__title-word::after {
+			display: none;
+		}
+	}
+
+	@media (max-width: 1000px) {
+		.hero__bottom {
+			align-items: flex-start;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.prompt {
+			width: 100%;
+		}
+	}
+
+	@media (max-width: 480px) {
+		.prompt__head {
+			display: block;
+		}
+
+		.prompt__hint {
+			margin-top: 0.35rem;
+		}
+
+		.hero__bottom {
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.hero__note {
+			align-items: center;
+			line-height: 1.5;
+		}
+	}
+</style>

@@ -1,0 +1,226 @@
+---
+import { cmsLogos } from '../data/cms-logos';
+
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="cms" data-cms-marquee>
+	<p class="visually-hidden" id="cms-label">{label}</p>
+
+	<div class="cms__viewport">
+		<div class="cms__track" id="cms-track" data-cms-track>
+			<ul class="cms__list" aria-labelledby="cms-label">
+				{cmsLogos.map((logo) => (
+					<li class="cms__item">
+						<svg
+							class:list={['cms__logo', logo.wordmark && 'cms__logo--wordmark']}
+							viewBox={logo.viewBox ?? '0 0 24 24'}
+							aria-hidden="true"
+							focusable="false"
+						>
+							<path d={logo.path}></path>
+						</svg>
+						{logo.wordmark ? (
+							<span class="visually-hidden">{logo.name}</span>
+						) : (
+							<span class="cms__name">{logo.name}</span>
+						)}
+					</li>
+				))}
+			</ul>
+
+			<ul class="cms__list cms__list--dup" aria-hidden="true">
+				{cmsLogos.map((logo) => (
+					<li class="cms__item">
+						<svg
+							class:list={['cms__logo', logo.wordmark && 'cms__logo--wordmark']}
+							viewBox={logo.viewBox ?? '0 0 24 24'}
+							focusable="false"
+						>
+							<path d={logo.path}></path>
+						</svg>
+						{!logo.wordmark && <span class="cms__name">{logo.name}</span>}
+					</li>
+				))}
+			</ul>
+		</div>
+	</div>
+
+	<div class="cms__foot">
+		<button
+			type="button"
+			class="cms__toggle mono"
+			data-cms-toggle
+			aria-pressed="false"
+			aria-controls="cms-track"
+		>
+			Pause
+		</button>
+	</div>
+</div>
+
+<script>
+	const marquee = document.querySelector<HTMLElement>('[data-cms-marquee]');
+
+	if (marquee) {
+		const toggle = marquee.querySelector<HTMLButtonElement>('[data-cms-toggle]');
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		const syncMotion = () => {
+			const still = reduce.matches;
+
+			if (still) marquee.setAttribute('data-static', '');
+			else marquee.removeAttribute('data-static');
+
+			marquee.removeAttribute('data-paused');
+
+			if (toggle) {
+				toggle.hidden = still;
+				toggle.textContent = 'Pause';
+				toggle.setAttribute('aria-pressed', 'false');
+			}
+		};
+
+		syncMotion();
+		reduce.addEventListener('change', syncMotion);
+
+		toggle?.addEventListener('click', () => {
+			const paused = marquee.toggleAttribute('data-paused');
+			toggle.setAttribute('aria-pressed', String(paused));
+			toggle.textContent = paused ? 'Lecture' : 'Pause';
+		});
+	}
+</script>
+
+<style>
+	.cms {
+		margin-top: clamp(2rem, 3.5vw, 3rem);
+	}
+
+	.cms__foot {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.35rem;
+	}
+
+	.cms__toggle {
+		padding: 0.3rem 0;
+		border: 0;
+		background: none;
+		color: var(--ink-faint);
+		font-size: 0.6rem;
+		cursor: pointer;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		transition: color var(--dur) var(--ease);
+	}
+
+	.cms__toggle:hover {
+		color: var(--ink);
+	}
+
+	.cms__toggle[hidden] {
+		display: none;
+	}
+
+	/* Sans JS, pas de défilement : mur statique centré, sans bouton. */
+	.cms__viewport {
+		margin-top: 0;
+	}
+
+	.cms__track {
+		display: block;
+	}
+
+	.cms__list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		gap: 0.75rem clamp(1rem, 2.4vw, 2rem);
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+
+	.cms__list--dup {
+		display: none;
+	}
+
+	.cms__item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		padding-block: 0.35rem;
+		color: var(--ink-faint);
+		white-space: nowrap;
+	}
+
+	.cms__logo {
+		width: 1.5rem;
+		height: 1.5rem;
+		flex: none;
+		fill: currentColor;
+	}
+
+	.cms__logo--wordmark {
+		width: auto;
+		height: 0.85rem;
+	}
+
+	.cms__name {
+		font-family: var(--f-display);
+		font-size: 1.05rem;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: -0.02em;
+	}
+
+	/* Défilement : uniquement avec JS et sans préférence de mouvement réduit. */
+	:global(html.js) .cms:not([data-static]) .cms__viewport {
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+	}
+
+	:global(html.js) .cms:not([data-static]) .cms__track {
+		display: flex;
+		width: max-content;
+		animation: cms-scroll var(--marquee-duration, 38s) linear infinite;
+	}
+
+	:global(html.js) .cms:not([data-static]) .cms__list {
+		flex-wrap: nowrap;
+		justify-content: flex-start;
+		gap: 0;
+	}
+
+	:global(html.js) .cms:not([data-static]) .cms__list--dup {
+		display: flex;
+	}
+
+	:global(html.js) .cms:not([data-static]) .cms__item {
+		padding-inline: clamp(1.25rem, 2.6vw, 2.25rem);
+	}
+
+	:global(html.js) .cms:not([data-static]) .cms__viewport:hover .cms__track,
+	:global(html.js) .cms[data-paused] .cms__track {
+		animation-play-state: paused;
+	}
+
+	/* Sans JS : le bouton Pause n'a pas de sens. */
+	:global(html:not(.js)) .cms__toggle {
+		display: none;
+	}
+
+	@keyframes cms-scroll {
+		to {
+			transform: translate3d(-50%, 0, 0);
+		}
+	}
+</style>

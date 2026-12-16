@@ -1,0 +1,84 @@
+---
+import { audience } from '../data/site';
+import CmsMarquee from './CmsMarquee.astro';
+import SectionHead from './SectionHead.astro';
+---
+
+<section class="section" id="pour-qui" aria-labelledby="audience-title">
+	<div class="shell">
+		<SectionHead
+			label={audience.label}
+			title={audience.title}
+			lead={audience.lead}
+			id="audience-title"
+		/>
+
+		<div class="audience">
+			{audience.items.map((item, index) => (
+				<article
+					class="audience__item"
+					data-reveal
+					style={`--reveal-delay: ${index * 60}`}
+				>
+					<p class="audience__number mono">0{index + 1}</p>
+					<h3>{item.title}</h3>
+					<p>{item.body}</p>
+				</article>
+			))}
+		</div>
+
+		<CmsMarquee label={audience.platforms} />
+	</div>
+</section>
+
+<style>
+	.audience {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: clamp(1rem, 2vw, 1.5rem);
+	}
+
+	.audience__item {
+		display: flex;
+		flex-direction: column;
+		padding: 1.35rem;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 1.25rem;
+		box-shadow: 0 14px 30px -28px rgb(var(--shadow-rgb) / 0.26);
+	}
+
+	.audience__number {
+		margin-bottom: 1.1rem;
+	}
+
+	.audience__item h3 {
+		font-size: clamp(1.25rem, 1.7vw, 1.5rem);
+		letter-spacing: -0.03em;
+	}
+
+	.audience__item p:last-child {
+		max-width: 30ch;
+		margin-top: 0.6rem;
+		color: var(--ink-soft);
+		font-size: 0.95rem;
+		line-height: 1.55;
+	}
+
+	@media (max-width: 900px) {
+		.audience {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 560px) {
+		.audience {
+			grid-template-columns: 1fr;
+			gap: 1.5rem;
+		}
+
+		.audience__number {
+			margin-bottom: 1rem;
+		}
+	}
+</style>

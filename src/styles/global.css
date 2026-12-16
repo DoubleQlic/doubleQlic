@@ -1,0 +1,433 @@
+/* ==========================================================================
+   DoubleQlic v2 — « Le plan de travail »
+   Papier, encre, un seul signal acide. Composition asymétrique, filets fins,
+   pas de cartes empilées. Les polices sont fournies par l'API Fonts d'Astro.
+   ========================================================================== */
+
+:root {
+	/* Couleurs — thème clair */
+	--paper: #fafafa;
+	--paper-2: #f0f0f0;
+	--surface: #ffffff;
+	--ink: #161616;
+	--ink-soft: #474747;
+	--ink-faint: #6b6b6b;
+	--line: #e6e6e6;
+	--line-strong: #d9d9d9;
+	--accent: #2b46ff;
+	--accent-deep: #1a2bb8;
+	--accent-ink: #fafafa;
+	--danger: #b42318;
+	--brand: var(--accent);
+	--brand-ink: var(--accent-ink);
+	--forest: var(--accent-deep);
+	--dots: rgb(22 22 22 / 0.12);
+	--shadow-rgb: 22 22 22;
+	--mark-tile: #161616;
+	--mark-ink: #f5f7f1;
+	--mark-accent: #2b46ff;
+
+	/* Typographie */
+	--f-display: var(--font-display, 'Space Grotesk', Helvetica, sans-serif);
+	--f-sans: var(--font-sans, 'Instrument Sans', system-ui, sans-serif);
+	--f-mono: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+
+	/* Rythme */
+	--container: 80rem;
+	--gutter: clamp(1.25rem, 4vw, 3.25rem);
+	/* Un seul token pilote l'air au-dessus et en dessous de chaque section :
+	   ~127 px de vide entre deux sections sur desktop, ~84 px sur mobile. */
+	--section: clamp(2.25rem, 4vw, 4rem);
+	--nav-h: 5rem;
+
+	/* Mouvement */
+	--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+	--dur: 180ms;
+
+
+	caret-color: var(--accent);
+	accent-color: var(--accent);
+
+	color-scheme: light;
+	scroll-padding-top: 6rem;
+}
+
+/* Thème sombre — mêmes rôles, valeurs inversées. Le cobalt reste le seul
+   signal : éclairci pour les traits fins (curseur, anneau de focus), conservé
+   tel quel pour les aplats (bouton, pastille) où le texte clair reste lisible. */
+:root[data-theme='dark'] {
+	--paper: #0f1013;
+	--paper-2: #17191e;
+	--surface: #1d2026;
+	--ink: #f4f4f1;
+	--ink-soft: #c2c5cc;
+	--ink-faint: #9aa0aa;
+	--line: #2b2f38;
+	--line-strong: #3d424e;
+	--accent: #7d92ff;
+	--accent-deep: #4056f5;
+	--danger: #ff8a7e;
+	--brand: #2b46ff;
+	--brand-ink: #fafafa;
+	--forest: #9aa9ff;
+	--dots: rgb(244 244 241 / 0.1);
+	--shadow-rgb: 0 0 0;
+	--mark-tile: #f4f4f1;
+	--mark-ink: #161616;
+	--mark-accent: #2b46ff;
+
+	color-scheme: dark;
+}
+
+/* Reset ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+* {
+	margin: 0;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-behavior: smooth;
+}
+
+body {
+	min-height: 100dvh;
+	overflow-x: clip;
+	background-color: var(--paper);
+	background-image: radial-gradient(circle, var(--dots) 1px, transparent 1.1px);
+	background-size: 18px 18px;
+	background-position: center;
+	background-attachment: fixed;
+	color: var(--ink);
+	font-family: var(--f-sans);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+img,
+svg,
+picture {
+	display: block;
+	max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	font-family: var(--f-display);
+	font-weight: 500;
+	line-height: 1.02;
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+}
+
+::selection {
+	background: var(--brand);
+	color: var(--brand-ink);
+}
+
+@supports (scrollbar-color: auto) {
+	html {
+		scrollbar-color: color-mix(in oklab, var(--ink) 26%, transparent) transparent;
+		scrollbar-width: thin;
+	}
+}
+
+:where(a, button, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--forest);
+	outline-offset: 3px;
+	border-radius: 1px;
+}
+
+/* Utilitaires ------------------------------------------------------------ */
+
+.shell {
+	width: 100%;
+	max-width: var(--container);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.section {
+	padding-block: var(--section);
+}
+
+.mono {
+	font-family: var(--f-mono);
+	font-size: 0.6875rem;
+	font-weight: 400;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ink-faint);
+}
+
+.kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	font-family: var(--f-mono);
+	font-size: 0.6875rem;
+	font-weight: 400;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+
+.kicker::before {
+	content: '';
+	width: 0.5rem;
+	height: 0.5rem;
+	flex: none;
+	border-radius: 50%;
+	background: var(--brand);
+	border: 1px solid var(--ink);
+}
+
+.dot {
+	display: inline-block;
+	width: 0.375rem;
+	height: 0.375rem;
+	flex: none;
+	border-radius: 50%;
+	background: var(--brand);
+	border: 1px solid var(--ink);
+}
+
+/* En-tête de section ----------------------------------------------------- */
+
+.section-head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.85rem;
+	border-top: 1px solid var(--line);
+	padding-top: 1.4rem;
+	margin-bottom: clamp(2.5rem, 5vw, 4rem);
+	text-align: center;
+}
+
+.section-head__label {
+	padding: 0;
+}
+
+.section-head__title {
+	max-width: 20ch;
+	font-size: clamp(2.1rem, 4.4vw, 4rem);
+}
+
+.section-head__lead {
+	max-width: 52ch;
+	margin: 0.35rem auto 0;
+	color: var(--ink-soft);
+	font-size: clamp(1rem, 1.4vw, 1.15rem);
+}
+
+/* Boutons et liens ------------------------------------------------------- */
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	min-height: 3rem;
+	padding: 0.75rem 1.25rem;
+	border: 1px solid var(--ink);
+	border-radius: 999px;
+	background: var(--ink);
+	color: var(--paper);
+	font-family: var(--f-display);
+	font-size: 0.95rem;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color var(--dur) var(--ease),
+		border-color var(--dur) var(--ease),
+		transform var(--dur) var(--ease);
+}
+
+.btn:hover {
+	background: var(--forest);
+	border-color: var(--forest);
+	transform: translateY(-1px);
+}
+
+.btn:active {
+	transform: none;
+}
+
+.btn--accent {
+	background: var(--brand);
+	border-color: var(--brand);
+	color: var(--brand-ink);
+}
+
+.btn--accent:hover {
+	background: var(--accent-deep);
+	border-color: var(--accent-deep);
+}
+
+.btn--quiet {
+	background: transparent;
+	border-color: var(--line-strong);
+	color: var(--ink);
+}
+
+.btn--quiet:hover {
+	background: transparent;
+	border-color: var(--ink);
+}
+
+.btn--small {
+	min-height: 2.5rem;
+	padding: 0.55rem 0.95rem;
+	font-size: 0.85rem;
+}
+
+.btn__arrow {
+	transition: transform var(--dur) var(--ease);
+}
+
+.btn:hover .btn__arrow {
+	transform: translate(2px, -2px);
+}
+
+.link-arrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding-bottom: 2px;
+	border-bottom: 1px solid var(--line-strong);
+	font-family: var(--f-display);
+	font-size: 0.95rem;
+	font-weight: 500;
+	text-decoration: none;
+	transition: border-color var(--dur) var(--ease);
+}
+
+.link-arrow:hover {
+	border-color: var(--ink);
+}
+
+.link-arrow svg {
+	transition: transform var(--dur) var(--ease);
+}
+
+.link-arrow:hover svg {
+	transform: translate(2px, -2px);
+}
+
+/* Accessibilité ---------------------------------------------------------- */
+
+.skip-link {
+	position: fixed;
+	top: -100%;
+	left: 1rem;
+	z-index: 100;
+	padding: 0.75rem 1rem;
+	background: var(--brand);
+	color: var(--ink);
+	font-family: var(--f-display);
+	font-size: 0.9rem;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.skip-link:focus {
+	top: 1rem;
+}
+
+main:focus {
+	outline: none;
+}
+
+.visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Révélation au scroll --------------------------------------------------- */
+
+html.js [data-reveal] {
+	opacity: 0;
+	transform: translate3d(0, 12px, 0);
+	transition:
+		opacity 520ms var(--ease),
+		transform 520ms var(--ease);
+	transition-delay: calc(var(--reveal-delay, 0) * 1ms);
+}
+
+html.js [data-reveal].is-in {
+	opacity: 1;
+	transform: none;
+}
+
+/* Sans JS, l'exemple et les pastilles de la carte de prompt disparaissent. */
+html:not(.js) .prompt__sample,
+html:not(.js) .prompt__chips {
+	display: none;
+}
+
+/* Mouvement réduit ------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	html.js [data-reveal] {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* Petit écran ------------------------------------------------------------ */
+
+@media (max-width: 760px) {
+	.section-head {
+		gap: 0.75rem;
+	}
+
+	.section-head__lead {
+		margin-top: 0.55rem;
+	}
+}

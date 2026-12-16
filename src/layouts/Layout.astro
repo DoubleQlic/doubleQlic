@@ -1,0 +1,81 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+	noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const fullTitle = title.includes('DoubleQlic') ? title : `${title} · DoubleQlic`;
+---
+
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#fafafa" />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
+
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="fr_FR" />
+		<meta property="og:site_name" content="DoubleQlic" />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+		<Font cssVariable="--font-display" preload />
+		<Font cssVariable="--font-sans" preload />
+		<Font cssVariable="--font-mono" preload />
+
+		<script is:inline>
+			(function () {
+				var root = document.documentElement;
+				root.classList.add('js');
+
+				try {
+					var stored = localStorage.getItem('dq-theme');
+					var dark = stored
+						? stored === 'dark'
+						: window.matchMedia('(prefers-color-scheme: dark)').matches;
+					root.dataset.theme = dark ? 'dark' : 'light';
+				} catch (error) {
+					root.dataset.theme = 'light';
+				}
+			})();
+		</script>
+	</head>
+	<body>
+		<a class="skip-link" href="#contenu">Aller au contenu</a>
+		<slot />
+
+		<script>
+			const revealNodes = document.querySelectorAll('[data-reveal]');
+
+			if (!('IntersectionObserver' in window)) {
+				revealNodes.forEach((node) => node.classList.add('is-in'));
+			} else {
+				const observer = new IntersectionObserver(
+					(entries) => {
+						for (const entry of entries) {
+							if (!entry.isIntersecting) continue;
+							entry.target.classList.add('is-in');
+							observer.unobserve(entry.target);
+						}
+					},
+					{ rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
+				);
+
+				revealNodes.forEach((node) => observer.observe(node));
+			}
+		</script>
+	</body>
+</html>

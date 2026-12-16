@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Arrow from '../components/Arrow.astro';
+import { thanks } from '../data/site';
+---
+
+<Layout
+	title="Message bien reçu"
+	description="Votre message a bien été envoyé à DoubleQlic. Réponse sous 48 h ouvrées."
+	noindex
+>
+	<Nav />
+	<main id="contenu" tabindex="-1">
+		<section class="thanks" aria-labelledby="thanks-title">
+			<div class="shell thanks__inner">
+				<p class="kicker">{thanks.label}</p>
+				<h1 class="thanks__title" id="thanks-title">{thanks.title}</h1>
+				<p class="thanks__body">{thanks.body}</p>
+				<div class="thanks__actions">
+					<a class="btn btn--accent" href="/">
+						{thanks.back}
+						<Arrow class="btn__arrow" />
+					</a>
+				</div>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<style>
+	.thanks {
+		display: grid;
+		place-items: center;
+		min-height: calc(100svh - var(--nav-h));
+		padding-block: var(--section);
+	}
+
+	.thanks__inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.25rem;
+		text-align: center;
+	}
+
+	.thanks__title {
+		font-size: clamp(3rem, 8vw, 6.5rem);
+		line-height: 0.92;
+		letter-spacing: -0.055em;
+	}
+
+	.thanks__body {
+		max-width: 44ch;
+		color: var(--ink-soft);
+		font-size: clamp(1rem, 1.35vw, 1.12rem);
+		line-height: 1.55;
+	}
+
+	.thanks__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 1.25rem 1.75rem;
+		margin-top: 0.75rem;
+	}
+</style>

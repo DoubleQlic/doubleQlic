@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import PourQui from '../components/PourQui.astro';
+import Services from '../components/Services.astro';
+import LaunchOffer from '../components/LaunchOffer.astro';
+import Faq from '../components/Faq.astro';
+import Closing from '../components/Closing.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+---
+
+<Layout
+	title={`${site.name} · agence web & IA`}
+	description={site.description}
+>
+	<Nav />
+	<main id="contenu" tabindex="-1">
+		<Hero />
+		<PourQui />
+		<Services />
+		<LaunchOffer />
+		<Faq />
+		<Closing />
+	</main>
+	<Footer />
+</Layout>

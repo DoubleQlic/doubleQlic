@@ -1,0 +1,74 @@
+---
+import { outcomes } from '../data/site';
+import SectionHead from './SectionHead.astro';
+---
+
+<section class="section" id="resultats" aria-labelledby="outcomes-title">
+	<div class="shell">
+		<SectionHead
+			label={outcomes.label}
+			title={outcomes.title}
+			lead={outcomes.lead}
+			id="outcomes-title"
+		/>
+
+		<div class="outcomes">
+			{outcomes.items.map((outcome, index) => (
+				<article
+					class="outcome"
+					data-reveal
+					style={`--reveal-delay: ${index * 70}`}
+				>
+					<div class="outcome__head">
+						<span class="dot" aria-hidden="true"></span>
+						<h3>{outcome.title}</h3>
+					</div>
+					<p>{outcome.body}</p>
+				</article>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.outcomes {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: clamp(2rem, 6vw, 6rem);
+	}
+
+	.outcome {
+		padding-block: 1.25rem 2.25rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.outcome__head {
+		display: flex;
+		align-items: baseline;
+		gap: 0.65rem;
+	}
+
+	.outcome h3 {
+		font-size: clamp(1.35rem, 2vw, 1.7rem);
+		letter-spacing: -0.03em;
+	}
+
+	.outcome p {
+		max-width: 40ch;
+		margin-top: 0.6rem;
+		padding-left: 1rem;
+		color: var(--ink-soft);
+		font-size: 0.98rem;
+		line-height: 1.55;
+	}
+
+	@media (max-width: 760px) {
+		.outcomes {
+			grid-template-columns: 1fr;
+		}
+
+		.outcome {
+			padding-bottom: 1.75rem;
+		}
+	}
+</style>

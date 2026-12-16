@@ -1,0 +1,54 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg
+	class:list={['logo-mark', className]}
+	viewBox="0 0 64 64"
+	aria-hidden="true"
+	focusable="false"
+>
+	<rect class="logo-mark__tile" width="64" height="64" rx="12"></rect>
+	<circle class="logo-mark__light" cx="25" cy="27" r="10"></circle>
+	<path class="logo-mark__light" d="M32 34l6 6"></path>
+	<circle class="logo-mark__accent" cx="39" cy="37" r="10"></circle>
+	<path class="logo-mark__accent" d="M46 44l5 5"></path>
+</svg>
+
+<style>
+	/* Reprise exacte du favicon (public/favicon.svg). En thème sombre, la
+	   tuile s'inverse et les traits clairs passent en encre foncée. */
+	.logo-mark {
+		display: block;
+		flex: none;
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+
+	.logo-mark__tile {
+		fill: var(--mark-tile);
+	}
+
+	.logo-mark__light,
+	.logo-mark__accent {
+		fill: none;
+		stroke-width: 4;
+	}
+
+	.logo-mark__light {
+		stroke: var(--mark-ink);
+	}
+
+	.logo-mark__accent {
+		stroke: var(--mark-accent);
+	}
+
+	.logo-mark path.logo-mark__light,
+	.logo-mark path.logo-mark__accent {
+		stroke-linecap: round;
+	}
+</style>

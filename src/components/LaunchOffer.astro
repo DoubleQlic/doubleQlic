@@ -1,0 +1,72 @@
+---
+import { offer } from '../data/site';
+import Arrow from './Arrow.astro';
+---
+
+<section class="section offer" id="offre" aria-labelledby="offer-title">
+	<div class="shell">
+		<div class="offer__card" data-reveal>
+			<p class="kicker">{offer.label}</p>
+			<h2 class="offer__title" id="offer-title">
+				{offer.title} <span class="offer__price">{offer.price}</span>
+			</h2>
+			<p class="offer__body">{offer.body}</p>
+			<a class="btn btn--accent offer__cta" href={offer.href}>
+				{offer.cta}
+				<Arrow class="btn__arrow" />
+			</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	.offer__card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.1rem;
+		max-width: 56rem;
+		margin-inline: auto;
+		padding: clamp(2.25rem, 4.5vw, 3.75rem) clamp(1.5rem, 4vw, 3rem);
+		background: var(--surface);
+		border: 1px solid var(--line);
+		border-radius: 1.75rem;
+		box-shadow: 0 20px 44px -34px rgb(var(--shadow-rgb) / 0.35);
+		text-align: center;
+	}
+
+	.offer__title {
+		max-width: 18ch;
+		font-size: clamp(2.1rem, 4.6vw, 3.9rem);
+		line-height: 0.98;
+	}
+
+	.offer__price {
+		color: var(--accent);
+		white-space: nowrap;
+	}
+
+	.offer__body {
+		max-width: 44ch;
+		color: var(--ink-soft);
+		font-size: clamp(1rem, 1.35vw, 1.12rem);
+		line-height: 1.55;
+		text-wrap: balance;
+	}
+
+	.offer__cta {
+		margin-top: 0.5rem;
+	}
+
+	@media (max-width: 560px) {
+		.offer__price {
+			display: block;
+		}
+	}
+
+	@media (max-width: 360px) {
+		.offer__title {
+			font-size: 1.9rem;
+		}
+	}
+</style>
