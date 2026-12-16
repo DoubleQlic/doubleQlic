@@ -56,7 +56,6 @@ export const hero = {
 		'plus de visibilité',
 	],
 	sub: 'Vous gardez votre métier. On s’occupe du reste\u00A0— et on vous explique tout.',
-	note: 'L’IA utile, pas l’IA spectacle.',
 };
 
 export const prompt = {

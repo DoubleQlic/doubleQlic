@@ -76,10 +76,6 @@ const titleSr = `${hero.titleItems.join(', ')}.`;
 
 				<p class="hero__sub">{hero.sub}</p>
 			</div>
-
-			<div class="hero__bottom">
-				<p class="hero__note">{hero.note}</p>
-			</div>
 		</div>
 	</div>
 </section>
@@ -351,6 +347,15 @@ const titleSr = `${hero.titleItems.join(', ')}.`;
 		padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem);
 	}
 
+	/* Tablette et desktop : le bloc titre + filet + carte est posé plus haut avec
+	   un écart fixe, au lieu d'étirer l'espace disponible entre les blocs. */
+	@media (min-width: 700px) {
+		.hero__inner {
+			justify-content: flex-start;
+			gap: clamp(2.25rem, 5vh, 3.25rem);
+		}
+	}
+
 	.hero__top {
 		text-align: center;
 	}
@@ -612,41 +617,11 @@ const titleSr = `${hero.titleItems.join(', ')}.`;
 		color: var(--ink-faint);
 	}
 
-	/* ---------------------------------------------------------- bottom -- */
-
-	.hero__bottom {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 0.75rem 2rem;
-		text-align: center;
-	}
-
-	.hero__note {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		font-family: var(--f-mono);
-		font-size: 0.64rem;
-		letter-spacing: 0.04em;
-		color: var(--ink-faint);
-	}
-
-	.hero__note::before {
-		content: '';
-		width: 1.25rem;
-		height: 1px;
-		flex: none;
-		background: var(--brand);
-	}
-
 	@media (prefers-reduced-motion: no-preference) {
 		.hero__kicker,
 		.hero__rule,
 		.hero__sub,
-		.prompt,
-		.hero__bottom {
+		.prompt {
 			animation: hero-fade 600ms var(--ease) both;
 		}
 
@@ -664,10 +639,6 @@ const titleSr = `${hero.titleItems.join(', ')}.`;
 
 		.prompt {
 			animation-delay: 280ms;
-		}
-
-		.hero__bottom {
-			animation-delay: 380ms;
 		}
 
 		.hero__title-line,
@@ -712,12 +683,6 @@ const titleSr = `${hero.titleItems.join(', ')}.`;
 		}
 	}
 
-	@media (max-width: 1000px) {
-		.hero__bottom {
-			align-items: flex-start;
-		}
-	}
-
 	@media (max-width: 600px) {
 		.prompt {
 			width: 100%;
@@ -731,16 +696,6 @@ const titleSr = `${hero.titleItems.join(', ')}.`;
 
 		.prompt__hint {
 			margin-top: 0.35rem;
-		}
-
-		.hero__bottom {
-			flex-direction: column;
-			align-items: center;
-		}
-
-		.hero__note {
-			align-items: center;
-			line-height: 1.5;
 		}
 	}
 </style>
