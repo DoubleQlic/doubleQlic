@@ -43,16 +43,7 @@
 	const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 	const root = document.documentElement;
 	const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-	const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 	const THEME_KEY = 'dq-theme';
-
-	const readStoredTheme = () => {
-		try {
-			return localStorage.getItem(THEME_KEY);
-		} catch {
-			return null;
-		}
-	};
 
 	const applyTheme = (theme: 'light' | 'dark') => {
 		const dark = theme === 'dark';
@@ -77,11 +68,6 @@
 			} catch {
 				/* Stockage indisponible : le choix vaut pour la page en cours. */
 			}
-		});
-
-		systemDark.addEventListener('change', (event) => {
-			if (readStoredTheme()) return;
-			applyTheme(event.matches ? 'dark' : 'light');
 		});
 	}
 </script>

@@ -41,12 +41,10 @@ const fullTitle = title.includes('DoubleQlic') ? title : `${title} · DoubleQlic
 				var root = document.documentElement;
 				root.classList.add('js');
 
+				/* Thème clair par défaut ; le choix de l'utilisateur prime. */
 				try {
-					var stored = localStorage.getItem('dq-theme');
-					var dark = stored
-						? stored === 'dark'
-						: window.matchMedia('(prefers-color-scheme: dark)').matches;
-					root.dataset.theme = dark ? 'dark' : 'light';
+					root.dataset.theme =
+						localStorage.getItem('dq-theme') === 'dark' ? 'dark' : 'light';
 				} catch (error) {
 					root.dataset.theme = 'light';
 				}

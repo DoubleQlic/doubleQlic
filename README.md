@@ -21,13 +21,13 @@ visibilité, pour tous les métiers.
   affichés sans nom en double. Bouton Pause/Lecture discret sous le bandeau,
   arrêt au survol ; en mouvement réduit ou sans JS : mur statique centré qui
   se replie sur plusieurs lignes, sans animation ni bouton.
-- **Mode sombre** : thème clair / sombre par `data-theme` sur `<html>`, tokens
-  dans `:root[data-theme='dark']` (mêmes rôles, valeurs inversées ; le cobalt
-  reste le seul signal). Switch `role="switch"` dans le footer, colonne
-  « Apparence » (cible 68 × 44 px) ; choix mémorisé dans `localStorage`
-  (`dq-theme`), sinon suit `prefers-color-scheme` au premier chargement. Le
-  script inline du `<head>` pose le thème avant le premier rendu, et
-  `theme-color` suit. Sans JS : switch masqué, thème clair.
+- **Mode sombre** : thème clair / sombre par `data-theme` sur `<html>`, **clair
+  par défaut** (la préférence système n'est plus suivie), tokens dans
+  `:root[data-theme='dark']` (mêmes rôles, valeurs inversées ; le cobalt reste
+  le seul signal). Switch `role="switch"` dans le footer, colonne « Apparence »
+  (cible 68 × 44 px) ; le choix de l'utilisateur est mémorisé dans
+  `localStorage` (`dq-theme`). Le script inline du `<head>` pose le thème avant
+  le premier rendu, et `theme-color` suit. Sans JS : switch masqué, thème clair.
 - Cartes blanches arrondies, boutons pill, header flottant arrondi, pastilles rondes.
 - Space Grotesk (display), Instrument Sans (texte), JetBrains Mono (micro-labels).
 - Hero normal, **une hauteur d'écran, sans pin**. La trame de points du fond reste
@@ -106,10 +106,10 @@ L'envoi de la carte et le lien de secours pointent vers
 - Build Astro et preview.
 - Desktop 1440, tablette 1024/768, mobile 390 et 320.
 - Menu mobile, FAQ.
-- Thèmes : bascule clair/sombre depuis le footer, persistance après navigation
-  (`/merci/`), préférence système sombre sans choix enregistré, contrastes du
-  thème sombre ≥ 4,5:1 (texte, micro-labels, placeholder), footer à 4 colonnes
-  sans débordement à 320 px.
+- Thèmes : clair par défaut (même avec un OS en sombre), bascule clair/sombre
+  depuis le footer, persistance après navigation (`/merci/`), contrastes du thème
+  sombre ≥ 4,5:1 (texte, micro-labels, placeholder), footer à 4 colonnes sans
+  débordement à 320 px.
 - Frise CMS : défilement en boucle sans raccord visible, pause/lecture au
   clavier (`aria-pressed`), arrêt au survol, mur statique en mouvement réduit,
   aucun débordement horizontal à 320 px.

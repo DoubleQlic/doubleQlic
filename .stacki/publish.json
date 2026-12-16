@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "defaultTarget": "all",
+  "githubAccount": "DoubleQlic",
+  "hosting": {
+    "provider": "netlify",
+    "siteId": "0fe9f2b1-a4fc-4a12-8fae-3ad39fc79b2e"
+  },
+  "buildScript": "build",
+  "beforePublish": [],
+  "afterPublish": []
+}
