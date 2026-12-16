@@ -8,5 +8,13 @@
   },
   "buildScript": "build",
   "beforePublish": [],
-  "afterPublish": []
+  "afterPublish": [],
+  "publishedSite": {
+    "hosting": {
+      "provider": "netlify",
+      "siteId": "0fe9f2b1-a4fc-4a12-8fae-3ad39fc79b2e"
+    },
+    "source": "discovered",
+    "url": "https://doubleqlic.com"
+  }
 }
